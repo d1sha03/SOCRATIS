@@ -1,0 +1,27 @@
+import { chromium } from "playwright";
+const browser = await chromium.launch();
+const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+const page = await ctx.newPage();
+await page.goto("http://localhost:3000/reflection", { waitUntil: "networkidle" });
+await page.getByRole("button", { name: "Begin reflection" }).click();
+await page.getByText("Governments should regulate social media.").click();
+await page.getByRole("button", { name: /Continue/ }).click();
+await page.getByText("Before we examine the argument").waitFor();
+await page.getByRole("button", { name: /Continue/ }).click();
+await page.getByText("Your reasoning, as a landscape").waitFor();
+await page.getByRole("button", { name: /View the layers/ }).click();
+await page.getByText("What is carrying your reasoning?").waitFor();
+await page.waitForTimeout(2500);
+const colors = await page.evaluate(() => {
+  const btn = [...document.querySelectorAll("button")].find((b) => b.getAttribute("aria-controls")?.startsWith("layer-panel-"));
+  const name = btn?.querySelector("span[class*=tracking]");
+  const c1 = name ? getComputedStyle(name).color : "n/a";
+  const eyebrow = document.querySelector(".eyebrow");
+  const c2 = eyebrow ? getComputedStyle(eyebrow).color : "n/a";
+  const openBtn = [...document.querySelectorAll("button")].find((b) => b.getAttribute("aria-controls") === "layer-panel-values");
+  const openName = openBtn?.querySelector("span[class*=tracking]");
+  const c3 = openName ? getComputedStyle(openName).color : "n/a";
+  return { inactiveLayer: c1, eyebrow: c2, activeLayer: c3 };
+});
+console.log(JSON.stringify(colors));
+await browser.close();

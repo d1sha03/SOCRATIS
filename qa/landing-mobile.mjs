@@ -1,0 +1,15 @@
+import { chromium } from "playwright";
+const browser = await chromium.launch();
+const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true });
+const errs = [];
+page.on("pageerror", (e) => errs.push(e.message));
+await page.goto("http://localhost:3000/", { waitUntil: "domcontentloaded" });
+await page.waitForTimeout(2500);
+const r1 = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: innerWidth }));
+console.log("landing-mobile no-h-overflow:", r1.sw <= r1.iw + 1, r1.sw, r1.iw);
+await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+await page.waitForTimeout(1800);
+const r2 = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: innerWidth }));
+console.log("landing-mobile-bottom no-h-overflow:", r2.sw <= r2.iw + 1, r2.sw, r2.iw);
+console.log("landing-mobile errors:", errs.length === 0 ? "none" : errs.slice(0,2).join("|"));
+await browser.close();

@@ -1,0 +1,17 @@
+import { chromium } from "playwright";
+import AxeBuilder from "@axe-core/playwright";
+const browser = await chromium.launch();
+const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+const page = await ctx.newPage();
+await page.goto("http://localhost:3000/reflection", { waitUntil: "networkidle" });
+await page.getByRole("button", { name: "Begin reflection" }).click();
+await page.getByText("Governments should regulate social media.").click();
+await page.getByRole("button", { name: /Continue/ }).click();
+await page.getByText("Before we examine the argument").waitFor();
+await page.getByRole("button", { name: /Continue/ }).click();
+await page.getByText("Your reasoning, as a landscape").waitFor();
+await page.waitForTimeout(1800);
+const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
+const ni = r.violations.find((v) => v.id === "nested-interactive");
+console.log(JSON.stringify(ni?.nodes.map((n) => ({ target: n.target, html: n.html.slice(0, 120) })), null, 1));
+await browser.close();

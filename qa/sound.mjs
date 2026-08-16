@@ -1,0 +1,18 @@
+import { chromium } from "playwright";
+const browser = await chromium.launch();
+const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+const errs = [];
+page.on("pageerror", (e) => errs.push(e.message));
+page.on("console", (m) => m.type() === "error" && errs.push(m.text()));
+await page.goto("http://localhost:3000/", { waitUntil: "networkidle" });
+const toggle = page.getByRole("button", { name: /ambience/i });
+console.log("toggle visible:", await toggle.isVisible());
+console.log("initial pressed:", await toggle.getAttribute("aria-pressed"));
+await toggle.click();
+await page.waitForTimeout(800);
+console.log("after on:", await toggle.getAttribute("aria-pressed"), "| label:", await toggle.getAttribute("aria-label"));
+await toggle.click();
+await page.waitForTimeout(500);
+console.log("after off:", await toggle.getAttribute("aria-pressed"));
+console.log("errors:", errs.length ? errs.slice(0, 3) : "none");
+await browser.close();

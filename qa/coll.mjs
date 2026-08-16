@@ -1,0 +1,16 @@
+import { chromium } from "playwright";
+const b = await chromium.launch();
+const p = await b.newPage({ viewport: { width: 1440, height: 900 } });
+const errs = [];
+p.on("pageerror", (e) => errs.push(e.message));
+await p.goto("http://localhost:3000/collective", { waitUntil: "domcontentloaded" });
+await p.waitForTimeout(3000);
+console.log("circle h1:", (await p.locator("h1").first().textContent() ?? "").slice(0, 30));
+console.log("kit visible:", await p.getByText("The SOCRATIS Circle Kit").isVisible());
+const amb = p.getByRole("button", { name: /ambience/i });
+await amb.click();
+await p.waitForTimeout(600);
+console.log("ambience on:", await amb.getAttribute("aria-pressed"));
+await amb.click();
+console.log("errors:", errs.length ? errs : "none");
+await b.close();

@@ -1,0 +1,16 @@
+import { chromium } from "playwright";
+const browser = await chromium.launch();
+const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+page.on("pageerror", (e) => console.log("PAGEERROR:", e.message));
+page.on("console", (m) => m.type() === "error" && console.log("CONSOLE:", m.text().slice(0, 200)));
+await page.goto("http://localhost:3000/reflection", { waitUntil: "networkidle" });
+await page.waitForTimeout(1000);
+console.log("URL:", page.url());
+const btn = page.getByRole("button", { name: "Begin reflection" });
+console.log("button count:", await btn.count(), "visible:", await btn.isVisible());
+await btn.click();
+await page.waitForTimeout(3000);
+console.log("after click, body text (first 400):");
+const txt = await page.evaluate(() => document.body.innerText);
+console.log(txt.slice(0, 400));
+await browser.close();

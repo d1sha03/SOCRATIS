@@ -1,0 +1,458 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ------------------------------------------------------------------ */
+/*  THE MUSEUM OF THINKING — token system                              */
+/*  Two galleries: the dark exhibition and the ivory rooms.            */
+/*  Every token is an rgb triplet so a room can flip the whole         */
+/*  atmosphere with one class.                                         */
+/* ------------------------------------------------------------------ */
+
+:root,
+.room-dark {
+  /* the dark gallery */
+  --gallery: 26 30 41; /* indigo void #1A1E29 */
+  --gallery-deep: 20 23 31; /* near-black #14171F */
+  --gallery-surface: 37 43 58; /* contemplative grey #252B3A */
+  --gallery-raised: 43 50 68; /* #2B3244 */
+
+  --ink: 234 234 234; /* Twombly chalk #EAEAEA */
+  --ink-soft: 198 203 214; /* #C6CBD6 */
+  --ink-muted: 169 176 190; /* #A9B0BE */
+  --ink-faint: 142 150 165; /* wabi-sabi ash #8E96A5 */
+  --line: 52 59 78; /* #343B4E */
+  --line-soft: 38 45 61; /* #262D3D */
+
+  --gold: 230 184 92; /* ochre light #E6B85C */
+  --gold-seam: 212 175 55; /* kintsugi gold #D4AF37 */
+  --gold-dim: 138 116 64; /* #8A7440 */
+
+  --umber: 138 90 59; /* #8A5A3B */
+  --ochre: 200 155 90; /* #C89B5A */
+  --terracotta: 201 117 91; /* #C9755B */
+  --indigo: 74 82 112; /* #4A5270 */
+  --indigo-dust: 86 97 140; /* #56618C */
+  --moss: 122 125 107; /* #7A7D6B */
+  --burgundy: 138 59 76; /* #8A3B4C */
+
+  --ease-slow: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* the ivory gallery — Gallery Ivory #F3F0E8, Warm Paper #E8E1D4,
+   Ink Blue #14243A. A different room, a different light. */
+.room-light {
+  --gallery: 243 240 232;
+  --gallery-deep: 232 225 212;
+  --gallery-surface: 238 234 224;
+  --gallery-raised: 245 242 235;
+
+  --ink: 20 36 59;
+  --ink-soft: 56 63 84;
+  --ink-muted: 92 99 120;
+  --ink-faint: 95 102 124;
+  --line: 208 202 186;
+  --line-soft: 224 219 205;
+
+  --gold: 122 88 34;
+  --gold-seam: 143 110 42;
+  --gold-dim: 172 146 96;
+
+  --umber: 138 90 59;
+  --ochre: 138 106 54;
+  --terracotta: 172 96 74;
+  --indigo: 74 82 112;
+  --indigo-dust: 74 86 128;
+  --moss: 108 112 94;
+  --burgundy: 122 50 62;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background: rgb(var(--gallery));
+  color: rgb(var(--ink));
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  background: rgb(var(--gallery));
+  color: rgb(var(--ink));
+  font-family: var(--font-inter), system-ui, sans-serif;
+  overflow-x: hidden;
+}
+
+::selection {
+  background: rgba(230, 184, 92, 0.3);
+  color: #fff;
+}
+
+:focus-visible {
+  outline: 1px solid rgb(var(--gold));
+  outline-offset: 4px;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+}
+::-webkit-scrollbar-track {
+  background: rgb(var(--gallery));
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(166, 176, 196, 0.16);
+  border: 3px solid rgb(var(--gallery));
+  border-radius: 8px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(166, 176, 196, 0.3);
+}
+
+/* ---------- Editorial helpers ---------- */
+.eyebrow {
+  font-family: var(--font-inter), sans-serif;
+  font-size: 0.68rem;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: rgb(var(--ink-faint));
+}
+
+.rule-hairline {
+  border-color: rgb(var(--line));
+}
+
+/* gold structural seam — kintsugi, where growth becomes visible */
+.seam-gold {
+  border-color: rgb(var(--gold-seam) / 0.45);
+}
+
+/* graphite underline that extends slowly */
+.ink-link {
+  position: relative;
+}
+.ink-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -3px;
+  height: 1px;
+  width: 100%;
+  background: rgb(var(--gold));
+  opacity: 0.45;
+  transform-origin: left;
+  transform: scaleX(0);
+  transition: transform 0.9s var(--ease-slow), opacity 0.9s;
+}
+.ink-link:hover::after,
+.ink-link:focus-visible::after {
+  transform: scaleX(1);
+  opacity: 0.9;
+}
+
+/* ---------- The painted environment ---------- */
+@keyframes field-drift {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(2.2%, -1.6%, 0) scale(1.045);
+  }
+  100% {
+    transform: translate3d(-1.8%, 1.3%, 0) scale(1.02);
+  }
+}
+.rothko-field {
+  animation: field-drift 34s ease-in-out infinite alternate;
+}
+
+@keyframes breath {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+.breath {
+  animation: breath 12s ease-in-out infinite;
+}
+
+/* the whole canvas of the painting breathes as one body */
+@keyframes pigment-drift {
+  0% {
+    transform: scale(1.03) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.055) translate3d(0.5%, -0.35%, 0);
+  }
+  100% {
+    transform: scale(1.04) translate3d(-0.45%, 0.3%, 0);
+  }
+}
+.pigment-drift {
+  animation: pigment-drift 28s ease-in-out infinite alternate;
+}
+
+/* a live room — a soft pulsing presence */
+@keyframes live-ping {
+  0% {
+    transform: scale(1);
+    opacity: 0.75;
+  }
+  75%,
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+.live-ping {
+  animation: live-ping 2.4s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+/* the equaliser — room tone, barely there */
+@keyframes eq {
+  0%,
+  100% {
+    transform: scaleY(0.3);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+.eq-bar {
+  transform-origin: bottom;
+  animation: eq 1.9s ease-in-out infinite;
+}
+
+/* a sweep of light across the mirror room */
+@keyframes shine-sweep {
+  0% {
+    transform: translateX(-130%) skewX(-18deg);
+  }
+  60%,
+  100% {
+    transform: translateX(240%) skewX(-18deg);
+  }
+}
+.shine-sweep {
+  animation: shine-sweep 9s ease-in-out infinite;
+}
+
+/* a gold line slowly drawing itself — an insight taking shape */
+@keyframes gold-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.gold-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: gold-draw 4s var(--ease-slow) forwards;
+}
+
+/* slow gold bloom around a value the user has just named */
+@keyframes gold-bloom {
+  0%,
+  100% {
+    opacity: 0.18;
+  }
+  50% {
+    opacity: 0.75;
+  }
+}
+.gold-bloom {
+  animation: gold-bloom 7s ease-in-out infinite;
+}
+
+.atlas-node:hover .seam-ring,
+.atlas-node:focus-visible .seam-ring,
+.atlas-node:focus .seam-ring {
+  opacity: 0.65 !important;
+}
+
+/* ---------- Paper texture for the ivory rooms ---------- */
+.paper-grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.paper-grain::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+  background-size: 240px 240px;
+  opacity: 0.05;
+  mix-blend-mode: multiply;
+}
+.paper-grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(
+      0deg,
+      rgba(80, 62, 34, 0.02) 0px,
+      rgba(80, 62, 34, 0.02) 1px,
+      transparent 1px,
+      transparent 5px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(80, 62, 34, 0.016) 0px,
+      rgba(80, 62, 34, 0.016) 1px,
+      transparent 1px,
+      transparent 8px
+    );
+}
+
+/* ---------- Certainty / position slider — tactile, quiet ---------- */
+input[type="range"].museum-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 44px;
+  background: transparent;
+  cursor: pointer;
+}
+input[type="range"].museum-range:focus-visible {
+  outline: 1px solid rgb(var(--gold));
+  outline-offset: 8px;
+}
+input[type="range"].museum-range::-webkit-slider-runnable-track {
+  height: 1px;
+  background: linear-gradient(
+    to right,
+    rgb(var(--ink-faint) / 0.2) 0%,
+    rgb(var(--ink-faint) / 0.55) 50%,
+    rgb(var(--gold)) 100%
+  );
+}
+input[type="range"].museum-range::-moz-range-track {
+  height: 1px;
+  background: linear-gradient(
+    to right,
+    rgb(var(--ink-faint) / 0.2) 0%,
+    rgb(var(--ink-faint) / 0.55) 50%,
+    rgb(var(--gold)) 100%
+  );
+}
+input[type="range"].museum-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  margin-top: -10px;
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  background: rgb(var(--gallery-surface));
+  border: 1px solid rgb(var(--gold));
+  box-shadow: 0 2px 14px rgba(0, 0, 0, 0.35), 0 0 18px -4px rgb(var(--gold) / 0.5);
+  transition: transform 0.6s var(--ease-slow);
+}
+input[type="range"].museum-range:hover::-webkit-slider-thumb,
+input[type="range"].museum-range:focus-visible::-webkit-slider-thumb {
+  transform: scale(1.15);
+}
+input[type="range"].museum-range::-moz-range-thumb {
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  background: rgb(var(--gallery-surface));
+  border: 1px solid rgb(var(--gold));
+  box-shadow: 0 2px 14px rgba(0, 0, 0, 0.35), 0 0 18px -4px rgb(var(--gold) / 0.5);
+  transition: transform 0.6s var(--ease-slow);
+}
+input[type="range"].museum-range:hover::-moz-range-thumb {
+  transform: scale(1.15);
+}
+
+/* ---------- Ink on paper (light) / chalk on wall (dark) ---------- */
+.field-ink {
+  width: 100%;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid rgb(var(--line));
+  padding: 0.9rem 0;
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: clamp(1.25rem, 3vw, 1.7rem);
+  color: rgb(var(--ink));
+  caret-color: rgb(var(--gold));
+  transition: border-color 0.9s ease;
+}
+.field-ink::placeholder {
+  color: rgb(var(--ink-faint));
+  font-style: italic;
+  opacity: 0.75;
+}
+.field-ink:focus {
+  outline: none;
+  border-color: rgb(var(--gold));
+}
+
+/* ---------- Agnes Martin's grid, barely there ---------- */
+.martin-grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: repeating-linear-gradient(
+      0deg,
+      rgb(var(--line) / 0.22) 0px,
+      rgb(var(--line) / 0.22) 1px,
+      transparent 1px,
+      transparent 140px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgb(var(--line) / 0.22) 0px,
+      rgb(var(--line) / 0.22) 1px,
+      transparent 1px,
+      transparent 140px
+    );
+}
+
+/* ---------- Motion: respect reduced-motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    transition-delay: 0s !important;
+  }
+}
+
+/* ---------- Utility: visually hidden but readable ---------- */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- Custom cursor (fine pointers only, optional) ---------- */
+@media (pointer: fine) {
+  body.museum-cursor,
+  body.museum-cursor a,
+  body.museum-cursor button,
+  body.museum-cursor [role="button"],
+  body.museum-cursor input,
+  body.museum-cursor textarea,
+  body.museum-cursor label {
+    cursor: none;
+  }
+}
